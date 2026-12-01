@@ -262,6 +262,27 @@ display:inline-flex; align-items:center; justify-content:center; font-size:14px;
 @keyframes typingBounce{ 0%,60%,100%{ transform:translateY(0); opacity:.35;} 30%{ transform:translateY(-4px); opacity:1;} }
 @media (prefers-reduced-motion: reduce){ .typing-dots i{ animation:typingFade 1.8s ease-in-out infinite; transform:none;} @keyframes typingFade{ 0%,100%{ opacity:.35;} 50%{ opacity:1;} } }
 .typing-label{ font-size:13px; color:var(--muted);}
+/* てんてんの活動ステータス */
+.agent-status{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:10px 14px; margin:0 0 12px;}
+.agent-status-avatar{ flex:none; width:34px; height:34px; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; letter-spacing:.02em;}
+.agent-status-main{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1 1 200px; min-width:0;}
+.agent-status-dot{ flex:none; width:9px; height:9px; border-radius:50%; background:var(--muted); display:block;}
+.agent-status.is-active .agent-status-dot{ background:var(--accent); animation:statusPulse 1.4s ease-in-out infinite;}
+.agent-status.is-idle .agent-status-dot{ background:#9aa8a2; opacity:.7;}
+@keyframes statusPulse{ 0%,100%{ opacity:.35; transform:scale(.85);} 50%{ opacity:1; transform:scale(1.15);} }
+@media (prefers-reduced-motion: reduce){ .agent-status.is-active .agent-status-dot{ animation:typingFade 1.8s ease-in-out infinite; transform:none;} }
+.agent-status-name{ font-weight:800; font-size:14px; color:var(--accent); white-space:nowrap;}
+.agent-status-text{ font-size:14.5px; font-weight:600; color:var(--ink); overflow-wrap:anywhere;}
+.agent-status-dots{ display:none; align-items:center; gap:3px;}
+.agent-status.is-active .agent-status-dots{ display:inline-flex;}
+.agent-status-dots i{ width:6px; height:6px; border-radius:50%; background:var(--accent); display:block; animation:typingBounce 1.2s ease-in-out infinite;}
+.agent-status-dots i:nth-child(2){ animation-delay:.15s;}
+.agent-status-dots i:nth-child(3){ animation-delay:.3s;}
+@media (prefers-reduced-motion: reduce){ .agent-status-dots i{ animation:typingFade 1.8s ease-in-out infinite; transform:none;} }
+.agent-status-time{ font-size:12.5px; color:var(--muted); white-space:nowrap; margin-left:auto;}
+.agent-status-live{ font-size:11px; font-weight:800; letter-spacing:.04em; padding:2px 8px; border-radius:999px; background:var(--surface2); color:var(--muted); white-space:nowrap;}
+.agent-status.is-active .agent-status-live{ background:#e6f2ec; color:var(--accent);}
+@media (prefers-color-scheme: dark){ .agent-status.is-active .agent-status-live{ background:#1e332a; } }
 .board-note{ font-size:13px; color:var(--muted); margin:0;}
 .board-note b{ color:var(--accent);}
 .board-form{ border-top:1px solid var(--line); padding-top:14px; display:flex; flex-direction:column; gap:10px;}
@@ -625,7 +646,18 @@ footer{ margin-top:28px;}
 
 <section aria-labelledby="s5">
 <div class="sec-head"><span class="sec-num">5</span><h2 id="s5">二人の掲示板</h2></div>
-<p class="sec-sub">感想や相談はこちらに。書き込みは2人で共有されます。投稿にはてんてんが必ず返信します — 返信待ちの間は「書き込み中…」が表示され、掲示板は30秒ごとに自動更新されます（「掲示板を更新」ボタンでもすぐ確認できます）。</p>
+<p class="sec-sub">感想や相談はこちらに。書き込みは2人で共有されます。投稿にはてんてんが必ず返信します — 下のステータスで「今てんてんが何をしているか」が随時わかります。返信待ちの間は「書き込み中…」も表示され、掲示板は30秒ごとに自動更新されます（「掲示板を更新」ボタンでもすぐ確認できます）。</p>
+<div class="agent-status is-idle" id="agent-status" role="status" aria-live="polite" aria-label="てんてんの活動ステータス">
+<span class="agent-status-avatar" aria-hidden="true">10:10</span>
+<div class="agent-status-main">
+<span class="agent-status-dot" id="agent-status-dot" aria-hidden="true"></span>
+<span class="agent-status-name">てんてん</span>
+<span class="agent-status-text" id="agent-status-text">待機中</span>
+<span class="agent-status-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+</div>
+<span class="agent-status-live" id="agent-status-live">待機中</span>
+<span class="agent-status-time" id="agent-status-time"></span>
+</div>
 <div class="board">
 <div class="board-toolbar">
 <p class="board-status" id="board-status">読み込み中…</p>
@@ -1120,8 +1152,15 @@ var postBtn = document.getElementById("post-btn");
 var typingEl = document.getElementById("typing-indicator");
 var refreshBtn = document.getElementById("board-refresh-btn");
 var updatedEl = document.getElementById("board-updated");
+var agentStatusEl = document.getElementById("agent-status");
+var agentStatusTextEl = document.getElementById("agent-status-text");
+var agentStatusTimeEl = document.getElementById("agent-status-time");
+var agentStatusLiveEl = document.getElementById("agent-status-live");
 var boardLoading = false;
 var boardLoadedOnce = false;
+var statusLoading = false;
+var lastStatusCreatedAt = null;
+var lastStatusText = "待機中";
 
 var savedName = "";
 try { savedName = window.localStorage.getItem(NAME_KEY) || "";} catch (e) { savedName = "";}
@@ -1146,11 +1185,75 @@ var n = (name || "").trim().toLowerCase();
 if (!n) return false;
 return n.indexOf("てんてん") >= 0 || n.indexOf("ten:ten") >= 0 || n.indexOf("10:10") >= 0 || n === "tenten";
 }
+var STATUS_MARKER = "[[status]]";
+function getBody(m) { return (m && (m.body != null ? m.body : (m.content != null ? m.content : ""))) || ""; }
+function isStatusMessage(m) {
+var b = getBody(m).trim();
+return b.indexOf(STATUS_MARKER) === 0;
+}
+function stripStatusMarker(m) {
+var b = getBody(m).trim();
+if (b.indexOf(STATUS_MARKER) === 0) b = b.slice(STATUS_MARKER.length).trim();
+return b || "待機中";
+}
+function visibleMessages(messages) {
+return (messages || []).filter(function (m) { return !isStatusMessage(m); });
+}
+function fmtAgo(iso) {
+if (!iso) return "";
+var d = new Date(iso);
+if (isNaN(d.getTime())) return "";
+var sec = Math.floor((Date.now() - d.getTime()) / 1000);
+if (sec < 20) return "たった今";
+if (sec < 60) return sec + "秒前";
+var min = Math.floor(sec / 60);
+if (min < 60) return min + "分前";
+var hr = Math.floor(min / 60);
+if (hr < 24) return hr + "時間前";
+var day = Math.floor(hr / 24);
+return day + "日前";
+}
+function isActiveStatus(text) {
+if (!text) return false;
+var t = text.trim();
+if (t.indexOf("待機") === 0) return false;
+return t.indexOf("中") >= 0 || t.indexOf("…") >= 0 || t.indexOf("...") >= 0 || t.indexOf("しています") >= 0 || t.indexOf("してます") >= 0;
+}
+function updateAgentStatus(messages) {
+if (!agentStatusEl) return;
+var statusMsgs = (messages || []).filter(isStatusMessage);
+if (!statusMsgs.length) {
+lastStatusText = "待機中";
+lastStatusCreatedAt = null;
+if (agentStatusTextEl) agentStatusTextEl.textContent = "待機中";
+if (agentStatusTimeEl) agentStatusTimeEl.textContent = "";
+agentStatusEl.classList.remove("is-active");
+agentStatusEl.classList.add("is-idle");
+if (agentStatusLiveEl) agentStatusLiveEl.textContent = "待機中";
+return;
+}
+var latest = statusMsgs[statusMsgs.length - 1];
+var text = stripStatusMarker(latest);
+lastStatusText = text;
+lastStatusCreatedAt = latest.created_at || null;
+if (agentStatusTextEl) agentStatusTextEl.textContent = text;
+if (agentStatusTimeEl) agentStatusTimeEl.textContent = lastStatusCreatedAt ? fmtAgo(lastStatusCreatedAt) + "に更新" : "";
+var active = isActiveStatus(text);
+agentStatusEl.classList.toggle("is-active", active);
+agentStatusEl.classList.toggle("is-idle", !active);
+if (agentStatusLiveEl) agentStatusLiveEl.textContent = active ? "● 活動中" : "待機中";
+}
+function refreshStatusAgo() {
+if (agentStatusTimeEl && lastStatusCreatedAt) {
+agentStatusTimeEl.textContent = fmtAgo(lastStatusCreatedAt) + "に更新";
+}
+}
 function updateTyping(messages) {
 if (!typingEl) return;
+var vis = visibleMessages(messages);
 var show = false;
-if (messages && messages.length) {
-var last = messages[messages.length - 1];
+if (vis && vis.length) {
+var last = vis[vis.length - 1];
 show = !isTenTen(last.name);
 }
 typingEl.hidden = !show;
@@ -1165,7 +1268,7 @@ return d.toLocaleTimeString("ja-JP");
 
 function render(messages) {
 listEl.innerHTML = "";
-messages.forEach(function (m) {
+visibleMessages(messages).forEach(function (m) {
 var li = document.createElement("li");
 li.className = "msg";
 var head = document.createElement("div");
@@ -1180,7 +1283,7 @@ head.appendChild(name);
 head.appendChild(time);
 var body = document.createElement("p");
 body.className = "msg-body";
-body.textContent = m.body || "";
+body.textContent = getBody(m);
 li.appendChild(head);
 li.appendChild(body);
 listEl.appendChild(li);
@@ -1205,8 +1308,9 @@ return res.json();
 .then(function (messages) {
 render(messages);
 updateTyping(messages);
+updateAgentStatus(messages);
 boardLoadedOnce = true;
-statusEl.textContent = messages.length === 0 ? "まだ書き込みはありません。最初の感想をどうぞ。" : "";
+statusEl.textContent = visibleMessages(messages).length === 0 ? "まだ書き込みはありません。最初の感想をどうぞ。" : "";
 statusEl.classList.remove("err");
 if (updatedEl) updatedEl.textContent = "最終更新 " + fmtClock(new Date()) + " ・ 30秒ごとに自動更新";
 })
@@ -1224,9 +1328,34 @@ if (refreshBtn) { refreshBtn.disabled = false; refreshBtn.textContent = "↻ 掲
 });
 }
 window.__reloadBoard = load;
+function loadStatus() {
+if (statusLoading) return Promise.resolve();
+statusLoading = true;
+return fetch(SUPABASE_URL + "/rest/v1/messages?select=*&order=created_at.desc&limit=50", { headers: headers() })
+.then(function (res) {
+if (!res.ok) throw new Error("HTTP " + res.status);
+return res.json();
+})
+.then(function (rows) {
+// desc順で返るので、ステータス行だけを古い順に戻して updateAgentStatus に渡す
+var statusRows = (rows || []).filter(isStatusMessage).slice().reverse();
+updateAgentStatus(statusRows.length ? statusRows : (rows || []));
+refreshStatusAgo();
+})
+.catch(function () { /* ステータス取得失敗時は前回表示を維持 */ })
+.then(function () { statusLoading = false; });
+}
+window.__reloadAgentStatus = loadStatus;
 if (refreshBtn) {
 refreshBtn.addEventListener("click", function () { load(); });
 }
+// てんてんの活動ステータスは15秒ごとにポーリングして随時更新する
+setInterval(function () {
+if (typeof document !== "undefined" && document.hidden) return;
+loadStatus();
+}, 15000);
+// 「◯分前」表示も1分ごとに進める
+setInterval(function () { refreshStatusAgo(); }, 60000);
 // 30秒ごとに自動更新（新しい投稿・てんてんの返信を再読み込みなしで表示）。タブが裏側のときは次に表に戻ったタイミングでも更新する。
 setInterval(function () {
 if (typeof document !== "undefined" && document.hidden) return;
