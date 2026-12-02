@@ -18,7 +18,7 @@ if (window.location.hostname === 'tenten-10-10.github.io') {
 html.on-prod .live-box,
 html.on-prod .prod-only{ display:none !important;}
 
-button, [role="button"], select, summary, a.btn,.chip { min-height: 2.25rem;}
+button, [role="button"], select, summary, a.btn { min-height: 2.25rem;}
 :root{
 --bg:#f7f7f6; --surface:#ffffff; --surface2:#eff2f0; --ink:#202623; --muted:#5d6a64;
 --line:#dde3df; --accent:#0f6b4f; --accent-ink:#ffffff; --warn:#8a5a00; --warn-bg:#faf3e1;
@@ -41,10 +41,13 @@ h2{ font-size:18px; margin:0; line-height:1.4; font-weight:700;}
 h3{ font-size:15.5px; margin:0 0 4px;}
 p{ margin:0 0 8px;}
 .lead{ color:var(--muted); font-size:14.5px; margin:0;}
-.chips{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0;}
-.chip{ display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px;
-background:var(--surface); border:1px solid var(--line); font-size:13px; font-weight:600;}
-.chip.hot{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+/* 押せない旅行情報はボタンに見えないよう、丸枠・背景・影を持たない地のテキストで並べる。
+   下のセクションナビ（実際に押せるピル型リンク）とは見た目をはっきり分ける。 */
+.chips{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 0; margin:8px 0 0;}
+.chip{ display:inline-flex; align-items:center; padding:0; border:none; border-radius:0;
+background:none; box-shadow:none; font-size:13.5px; font-weight:600; color:var(--muted); cursor:default;}
+.chip + .chip::before{ content:""; width:1px; height:12px; background:var(--line); margin:0 10px; flex:none;}
+.chip.hot{ background:none; color:var(--accent); border:none;}
 section{ margin-top:32px; scroll-margin-top:56px;}
 h2{ scroll-margin-top:56px;}
 .sec-head{ display:flex; align-items:baseline; gap:8px; margin-bottom:6px;}
