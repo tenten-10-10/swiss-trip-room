@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "rule": "no-hard-offset-shadow",
+      "area": "visual",
+      "severity": "info",
+      "path": "assets/notebook.css",
+      "line": 58,
+      "value": "box-shadow: 5px 5px 0 v",
+      "message": "A hard offset shadow is a decision: box-shadow: 5px 5px 0 v"
+    },
+    {
+      "rule": "no-hard-offset-shadow",
+      "area": "visual",
+      "severity": "info",
+      "path": "assets/notebook.css",
+      "line": 234,
+      "value": "box-shadow: 7px 7px 0 v",
+      "message": "A hard offset shadow is a decision: box-shadow: 7px 7px 0 v"
+    },
+    {
+      "rule": "no-hard-offset-shadow",
+      "area": "visual",
+      "severity": "info",
+      "path": "assets/notebook.css",
+      "line": 362,
+      "value": "box-shadow: 4px 4px 0 v",
+      "message": "A hard offset shadow is a decision: box-shadow: 4px 4px 0 v"
+    },
+    {
+      "rule": "no-hard-offset-shadow",
+      "area": "visual",
+      "severity": "info",
+      "path": "assets/notebook.css",
+      "line": 445,
+      "value": "box-shadow: 4px 4px 0 v",
+      "message": "A hard offset shadow is a decision: box-shadow: 4px 4px 0 v"
+    }
+  ],
+  "errors": 0,
+  "warnings": 0,
+  "notes": 4,
+  "baselined": 0,
+  "reviewRules": 33,
+  "unread": {},
+  "spacing": {
+    "web": {
+      "base": 4,
+      "values": [],
+      "source": "default"
+    },
+    "native": {
+      "base": 4,
+      "values": [],
+      "source": "default"
+    }
+  }
+}
