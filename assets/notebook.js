@@ -56,6 +56,9 @@
   let pendingPlan = null;
   let pendingPrep = null;
   let sharedPlanSnapshot = null;
+  let receivedSharedPlan = false;
+  let receivedSharedPrep = false;
+  let dialogReturnFocus = null;
   let toastTimer;
   let ideaFilter = 'all';
   let showAllIdeas = false;
@@ -63,6 +66,21 @@
   let map = null;
   let mapLoading = false;
 
+  function rememberFocus() {
+    const element = document.activeElement;
+    if (!element || element === document.body) return null;
+    if (element.id) return '#' + CSS.escape(element.id);
+    for (const attribute of ['data-favorite','data-filter','data-day','data-entry-id','data-edit','data-activity','data-pick','data-action']) {
+      if (element.hasAttribute(attribute)) return `[${attribute}="${CSS.escape(element.getAttribute(attribute))}"]`;
+    }
+    return element;
+  }
+  function restoreFocus(saved) {
+    const element = typeof saved === 'string' ? $(saved) : saved;
+    if (!element?.isConnected || element.disabled || !element.getClientRects().length) return false;
+    if (element !== document.activeElement) element.focus({preventScroll:true});
+    return true;
+  }
   function hydrate(root = document) {
     $$('[data-icon]',root).forEach(element => {
       if (!element.className && !element.hasAttribute('style')) element.outerHTML = icon(element.dataset.icon);
@@ -127,6 +145,7 @@
     return '';
   }
   function renderPlanner() {
+    const focused = rememberFocus();
     $('#day-tabs').innerHTML = D.days.map((day,index) => `<button class="day-tab${day.holiday ? ' is-holiday' : ''}" id="tab-${day.id}" role="tab" aria-controls="day-content" aria-selected="${state.day === day.id}" tabindex="${state.day === day.id ? '0' : '-1'}" data-day="${day.id}" aria-label="${label(day)} ${dayHints[index]} ${number(state.plan[day.id].length)}件"><span class="day-dow">${day.dow}</span><span class="day-number">${day.id.slice(2)}</span><span class="day-caption">${dayHints[index]}</span><span class="day-dot"${state.plan[day.id].length ? '' : ' style="visibility:hidden"'}></span></button>`).join('');
     const index = D.days.findIndex(day => day.id === state.day);
     const day = D.days[index];
@@ -135,21 +154,23 @@
     $('#day-title').textContent = dayLabels[index];
     $('#day-content').setAttribute('aria-labelledby','tab-' + day.id);
     $('#day-alert-text').textContent = shortNotes[index];
-    const source = state.dirtyPlan ? '自分の下書き' : state.planSource === 'shared' ? 'ふたりの共有版' : 'これからつくる旅程';
+    const source = state.dirtyPlan ? '自分の下書き' : state.planSource === 'shared' ? (receivedSharedPlan ? 'ふたりの共有版' : '保存した共有版') : 'これからつくる旅程';
     $('#day-version').innerHTML = icon(state.dirtyPlan ? 'pencil' : 'bookmark') + escapeHTML(source);
-    $('#save-status').innerHTML = icon(storageOK ? 'save' : 'circle-alert') + (storageOK ? (state.dirtyPlan ? 'この端末に下書き保存済み' : state.planSource === 'shared' ? '掲示板から共有版を読み込み' : '編集はこの端末に保存') : '保存できません。コピーを残してください');
+    $('#save-status').innerHTML = icon(storageOK ? 'save' : 'circle-alert') + (storageOK ? (state.dirtyPlan ? 'この端末に下書き保存済み' : state.planSource === 'shared' ? (receivedSharedPlan ? '掲示板から共有版を読み込み' : '保存した共有版を表示') : '編集はこの端末に保存') : '保存できません。コピーを残してください');
     $('#empty-day').hidden = state.plan[state.day].length > 0;
     $('#schedule-list').innerHTML = state.plan[state.day].map((entry,index) => {
       const activity = getActivity(entry.id);
       const warning = conflict(activity,state.day);
-      return `<li class="schedule-item" data-entry="${index}"><span class="schedule-icon">${icon(activityIcon(activity))}</span><div class="schedule-copy"><h3>${escapeHTML(title(activity))}</h3><p>${escapeHTML(shortMetas[entry.id] || activity.meta || '自分たちの予定')}</p>${warning ? `<span class="schedule-warning">${icon('circle-alert')}${escapeHTML(warning)}</span>` : ''}${entry.note ? `<p>${icon('pencil')} ${escapeHTML(entry.note)}</p>` : ''}</div>${entry.time ? `<span class="schedule-time">${escapeHTML(entry.time)}</span>` : ''}<div class="schedule-tools"><span class="icon-button grip" draggable="true" data-drag="${index}" aria-hidden="true" title="ドラッグで並べ替え">${icon('grip-vertical')}</span><button class="icon-button" data-edit="${index}" aria-label="${escapeHTML(title(activity))}の詳細・編集">${icon('more-horizontal')}</button></div></li>`;
+      return `<li class="schedule-item" data-entry="${index}"><span class="schedule-icon">${icon(activityIcon(activity))}</span><div class="schedule-copy"><h3>${escapeHTML(title(activity))}</h3><p>${escapeHTML(shortMetas[entry.id] || activity.meta || '自分たちの予定')}</p>${warning ? `<span class="schedule-warning">${icon('circle-alert')}${escapeHTML(warning)}</span>` : ''}${entry.note ? `<p>${icon('pencil')} ${escapeHTML(entry.note)}</p>` : ''}</div>${entry.time ? `<span class="schedule-time">${escapeHTML(entry.time)}</span>` : ''}<div class="schedule-tools"><span class="icon-button grip" draggable="true" data-drag="${index}" aria-hidden="true" title="ドラッグで並べ替え">${icon('grip-vertical')}</span><button class="icon-button" data-entry-id="${escapeHTML(entry.id)}" data-edit="${index}" aria-label="${escapeHTML(title(activity))}の詳細・編集">${icon('more-horizontal')}</button></div></li>`;
     }).join('');
     renderDecisions();
     renderPrint();
+    restoreFocus(focused);
   }
   function renderDecisions() {
     const items = ['dinner25','dinner26','railpass'].filter(id => !state.prep[id]);
-    $('#next-decisions').innerHTML = items.length ? items.map(id => `<button class="decision-link" data-prep-info="${id}"><span>${PREP_TITLES[id]}</span>${icon('arrow-up-right')}</button>`).join('') : `<p class="tiny">急ぎの手配はチェック済み。</p>`;
+    const shortTitles = {dinner25:'25日の夕食',dinner26:'26日の夕食',railpass:'鉄道パス'};
+    $('#next-decisions').innerHTML = items.length ? items.map(id => `<button class="decision-link" data-prep-info="${id}" aria-label="${PREP_TITLES[id]}"><span>${shortTitles[id]}</span>${icon('arrow-up-right')}</button>`).join('') : `<p class="tiny">急ぎの手配はチェック済み。</p>`;
   }
   function renderPrep() {
     const all = D.prep.flatMap(group => group.items);
@@ -159,7 +180,7 @@
     $('#prep-meter').setAttribute('aria-valuenow',String(count));
     $('#prep-meter').setAttribute('aria-valuemax',String(all.length));
     $('#prep-fill').style.width = `${Math.round(count / all.length * 100)}%`;
-    $('#prep-state-label').textContent = state.dirtyPrep ? 'この端末の下書き。進み具合は「共有」から。' : state.prepSource === 'shared' ? '掲示板から読み込んだ、ふたりの進み具合。' : 'チェックはこの端末に保存。進み具合も共有できます。';
+    $('#prep-state-label').textContent = state.dirtyPrep ? 'この端末の下書き。進み具合は「共有」から。' : state.prepSource === 'shared' ? (receivedSharedPrep ? '掲示板から読み込んだ、ふたりの進み具合。' : '保存した共有版の進み具合を表示しています。') : 'チェックはこの端末に保存。進み具合も共有できます。';
     const groupNames = {done:'予約できたもの',decide:'先に決めたいこと',arrange:'出発までに',last:'出発の直前に'};
     $('#prep-groups').innerHTML = D.prep.map(group => `<section class="prep-category"><h2>${groupNames[group.id]}<small>${number(group.items.filter(item => state.prep[item.id]).length)} / ${number(group.items.length)}</small></h2>${group.items.map(item => `<div class="check-row"><label class="check-label"><input type="checkbox" data-check="${item.id}"${state.prep[item.id] ? ' checked' : ''}><span>${escapeHTML(PREP_TITLES[item.id] || item.name)}</span></label><button class="icon-button" data-prep-info="${item.id}" aria-label="${escapeHTML(PREP_TITLES[item.id] || item.name)}のメモ">${icon('circle-help')}</button></div>`).join('')}</section>`).join('');
     renderDecisions();
@@ -177,6 +198,7 @@
     toast(state.favorites.includes(id) ? 'この端末の「保存した場所」に追加' : '保存した場所から外しました');
   }
   function renderIdeas() {
+    const focused = rememberFocus();
     const featured = [
       {id:'rigi',kicker:'SWITZERLAND',description:'山の上へ、途中下車しながら。',visual:'<img src="assets/rigi.jpg" alt="リギ山の雪景色と登山鉄道" width="2048" height="1264" loading="lazy">'},
       {id:'freiburg',kicker:'GERMANY',description:'ドイツのマーケットへ。12/23まで。',visual:`<div class="country-art"><small>CHRISTMAS MARKET</small><span class="country-code" aria-hidden="true">DE</span>${icon('gift')}</div>`},
@@ -193,6 +215,7 @@
     const visible = showAllIdeas || ideaFilter !== 'all' || search ? filtered : filtered.slice(0,8);
     $('#activity-grid').innerHTML = visible.length ? visible.map(activity => activityCard(activity)).join('') : '<p class="list-empty">' + (ideaFilter === 'saved' ? '気になった場所のハートを押して、保存しよう。' : '見つかりません。別の名前でさがしてみて。') + '</p>';
     $('#more-ideas').hidden = visible.length === filtered.length;
+    restoreFocus(focused);
   }
   function activityCard(activity, selectedDay) {
     const added = selectedDay && state.plan[selectedDay].some(entry => entry.id === activity.id);
@@ -201,12 +224,14 @@
   }
   function openDialog(name, html, wide = false) {
     const dialog = $('#trip-dialog');
+    if (!dialog.open) dialogReturnFocus = rememberFocus();
     $('#dialog-title').textContent = name;
     $('#dialog-content').innerHTML = html;
     dialog.classList.toggle('wide',wide);
     if (!dialog.open) dialog.showModal();
     hydrate(dialog);
     dialog.scrollTop = 0;
+    $('#dialog-close').focus({preventScroll:true});
   }
   function closeDialog() { $('#trip-dialog').close(); }
   function dayOptions(selected) { return D.days.map(day => `<option value="${day.id}"${day.id === selected ? ' selected' : ''}>${label(day)}${day.holiday ? '・祝日' : ''}</option>`).join(''); }
@@ -217,8 +242,9 @@
     toast(`${D.days.find(day => day.id === dayId).label}に追加しました`);
     return true;
   }
-  function openAdd() {
-    openDialog('この日に、何をしよう？', `<label class="dialog-field"><span>追加する日</span><select id="add-day">${dayOptions(state.day)}</select></label><div class="dialog-search"><label class="search-field"><span class="sr-only">予定の候補を検索</span>${icon('search')}<input type="search" id="add-search" placeholder="行きたい場所をさがす" autocomplete="off"></label></div><div class="dialog-activity-list" id="add-list"></div><div class="dialog-actions"><button class="button secondary" data-action="custom">${icon('pencil')}自分たちの予定をつくる</button></div>`);
+  function openAdd(selectedDay = state.day, initialSearch = '') {
+    openDialog('この日に、何をしよう？', `<label class="dialog-field" for="add-day"><span>追加する日</span><select id="add-day">${dayOptions(selectedDay)}</select></label><div class="dialog-search"><label class="search-field"><span class="sr-only">予定の候補を検索</span>${icon('search')}<input type="search" id="add-search" placeholder="行きたい場所をさがす" autocomplete="off"></label></div><p class="sr-only" role="status" id="add-status"></p><div class="dialog-activity-list" id="add-list"></div><div class="dialog-actions"><button class="button secondary" data-action="custom">${icon('pencil')}自分たちの予定をつくる</button></div>`);
+    $('#add-search').value = initialSearch;
     const render = () => {
       const search = $('#add-search').value.trim().toLocaleLowerCase('ja-JP');
       const items = activities().filter(activity => `${activity.name} ${shortNames[activity.id] || ''}`.toLocaleLowerCase('ja-JP').includes(search));
@@ -231,13 +257,16 @@
       if (!button) return;
       addEntry(button.dataset.pick,$('#add-day').value);
       render();
+      $('#add-status').textContent = title(getActivity(button.dataset.pick)) + 'を追加しました';
+      $(`[data-activity="${CSS.escape(button.dataset.pick)}"]`,$('#add-list'))?.focus({preventScroll:true});
     });
     render();
   }
   function showActivity(id) {
     const activity = getActivity(id);
     if (!activity) return;
-    openDialog(title(activity), `<p class="dialog-sub">${escapeHTML(activity.group)}</p><p>${escapeHTML(activity.meta)}</p>${activity.note ? `<p class="dialog-note">${escapeHTML(activity.note.replace(/^⚠\s*/,''))}</p>` : ''}${activity.url ? `<a class="text-button" href="${escapeHTML(activity.url)}" target="_blank" rel="noopener noreferrer">公式の開催情報${icon('arrow-up-right')}</a>` : ''}<label class="dialog-field" style="margin-top:20px"><span>旅程に入れる日</span><select id="activity-day">${dayOptions(state.day)}</select></label><p class="dialog-note" id="activity-warning" hidden></p><div class="dialog-actions">${['rigi','rigi-walk','pilatus','titlis'].includes(id) ? '<button class="button secondary" data-reference="mountains">山の行き方</button>' : ''}<button class="button" id="activity-add">${icon('plus')}この日に追加</button></div>`);
+    const addContext = $('#add-day') ? {day:$('#add-day').value,search:$('#add-search').value} : null;
+    openDialog(title(activity), `<p class="dialog-sub">${escapeHTML(activity.group)}</p><p>${escapeHTML(activity.meta)}</p>${activity.note ? `<p class="dialog-note">${escapeHTML(activity.note.replace(/^⚠\s*/,''))}</p>` : ''}${activity.url ? `<a class="text-button" href="${escapeHTML(activity.url)}" target="_blank" rel="noopener noreferrer">公式の開催情報${icon('arrow-up-right')}</a>` : ''}<label class="dialog-field" style="margin-top:20px"><span>旅程に入れる日</span><select id="activity-day">${dayOptions(addContext?.day || state.day)}</select></label><p class="dialog-note" id="activity-warning" hidden></p><div class="dialog-actions">${addContext ? '<button class="button secondary" id="activity-back">候補に戻る</button>' : ''}${['rigi','rigi-walk','pilatus','titlis'].includes(id) ? '<button class="button secondary" data-reference="mountains">山の行き方</button>' : ''}<button class="button" id="activity-add">${icon('plus')}この日に追加</button></div>`);
     const update = () => {
       const warning = conflict(activity,$('#activity-day').value);
       $('#activity-warning').textContent = warning;
@@ -246,6 +275,7 @@
       $('#activity-add').disabled = added;
       $('#activity-add').innerHTML = icon(added ? 'check' : 'plus') + (added ? '追加済み' : 'この日に追加');
     };
+    $('#activity-back')?.addEventListener('click',() => openAdd(addContext.day,addContext.search));
     $('#activity-day').addEventListener('change',update);
     $('#activity-add').addEventListener('click',() => { addEntry(id,$('#activity-day').value); update(); });
     update();
@@ -253,6 +283,7 @@
   function openCustom() {
     const selected = $('#add-day')?.value || $('#activity-day')?.value || state.day;
     openDialog('自分たちの予定', `<form id="custom-form"><label class="dialog-field"><span>何をする？</span><input id="custom-name" name="name" maxlength="80" required placeholder="例：パンを買って、おうちで朝ごはん" autocomplete="off"></label><div class="field-grid"><label class="dialog-field"><span>日付</span><select id="custom-day">${dayOptions(selected)}</select></label><label class="dialog-field"><span>時間（任意）</span><input id="custom-time" type="time" aria-label="予定の時間"></label></div><label class="dialog-field"><span>種類</span><select id="custom-icon"><option value="bookmark">メモ</option><option value="coffee">カフェ</option><option value="utensils">食事</option><option value="train-front">移動</option><option value="mountain">山</option><option value="shopping-bag">買い物</option><option value="house">おうち</option></select></label><label class="dialog-field"><span>ひとこと（任意）</span><textarea id="custom-note" maxlength="160" placeholder="待ち合わせや、気になること"></textarea></label><div class="dialog-actions"><button type="submit" class="button">${icon('plus')}旅程に追加</button></div></form>`);
+    $('#custom-name').focus({preventScroll:true});
     $('#custom-form').addEventListener('submit',event => {
       event.preventDefault();
       const name = $('#custom-name').value.trim();
@@ -322,7 +353,7 @@
   }
   function share(kind) {
     const text = kind === 'plan' ? planText() : prepText();
-    openDialog(kind === 'plan' ? 'ふたりに旅程を共有' : '準備の進み具合を共有', `<p class="dialog-sub">掲示板に投稿すると、相手のしおりにも読み込まれます。</p><div class="share-preview">${escapeHTML(text)}</div><p class="dialog-error" id="share-error" role="alert"></p><div class="dialog-actions"><button class="button secondary" id="share-copy">${icon('copy')}コピー</button><button class="button" id="prepare-share">${icon('messages-square')}掲示板で共有する</button></div>`);
+    openDialog(kind === 'plan' ? 'ふたりに旅程を共有' : '準備の進み具合を共有', `<p class="dialog-sub">このあと掲示板で「投稿する」を押すと共有されます。</p><div class="share-preview">${escapeHTML(text)}</div><p class="dialog-error" id="share-error" role="alert"></p><div class="dialog-actions"><button class="button secondary" id="share-copy">${icon('copy')}コピー</button><button class="button" id="prepare-share">${icon('messages-square')}掲示板に下書き</button></div>`);
     $('#share-copy').addEventListener('click',() => copyText(text));
     $('#prepare-share').addEventListener('click',() => {
       if (text.length > 2000) { $('#share-error').textContent = '共有文が2,000文字を超えています。予定やひとことを短くしてください。コピーは使えます。'; return; }
@@ -454,6 +485,7 @@
   }
   function mergeCustom(custom) { for (const activity of custom) if (!getActivity(activity.id)) state.custom.push(activity); }
   function acceptPlan(incoming) {
+    receivedSharedPlan = true;
     mergeCustom(incoming.custom);
     state.plan = clone(incoming.plan);
     state.planSource = 'shared';
@@ -465,6 +497,7 @@
     renderPlanner();
   }
   function acceptPrep(incoming) {
+    receivedSharedPrep = true;
     state.prep = clone(incoming.prep);
     state.prepSource = 'shared';
     state.dirtyPrep = false;
@@ -538,7 +571,11 @@
   document.addEventListener('click',event => {
     const target = event.target.closest('button, a');
     if (!target) return;
-    if (target.dataset.view) { showView(target.dataset.view); return; }
+    if (target.dataset.view) {
+      showView(target.dataset.view);
+      if (target.dataset.view === 'itinerary' && target.closest('.trip-nav')) $('#planner-heading').scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
     if (target.dataset.day) { changeDay(target.dataset.day); return; }
     if (target.dataset.reference) { showReference(target.dataset.reference); return; }
     if (target.dataset.activity) { showActivity(target.dataset.activity); return; }
@@ -586,8 +623,16 @@
     $(`[data-check="${id}"]`).focus({preventScroll:true});
   });
   $('#idea-search').addEventListener('input',renderIdeas);
-  $('#more-ideas').addEventListener('click',() => { showAllIdeas = true; renderIdeas(); });
+  $('#more-ideas').addEventListener('click',() => {
+    const firstNew = $$('#activity-grid .activity-card').length;
+    showAllIdeas = true;
+    renderIdeas();
+    $$('#activity-grid .activity-info-button')[firstNew]?.focus();
+  });
   $('#dialog-close').addEventListener('click',closeDialog);
+  $('#trip-dialog').addEventListener('close',() => {
+    if (!restoreFocus(dialogReturnFocus) && typeof dialogReturnFocus === 'string' && dialogReturnFocus.startsWith('[data-entry-id=')) $('[data-action="add"]').focus({preventScroll:true});
+  });
   $('#trip-dialog').addEventListener('click',event => { if (event.target === $('#trip-dialog') && event.offsetX >= 0 && event.offsetY >= 0) { const rect = $('#trip-dialog').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog(); } });
   $('#load-shared-plan').addEventListener('click',() => {
     if (!pendingPlan) return;

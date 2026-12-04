@@ -14,7 +14,7 @@
       "area": "visual",
       "severity": "info",
       "path": "assets/notebook.css",
-      "line": 234,
+      "line": 235,
       "value": "box-shadow: 7px 7px 0 v",
       "message": "A hard offset shadow is a decision: box-shadow: 7px 7px 0 v"
     },
@@ -23,7 +23,7 @@
       "area": "visual",
       "severity": "info",
       "path": "assets/notebook.css",
-      "line": 362,
+      "line": 363,
       "value": "box-shadow: 4px 4px 0 v",
       "message": "A hard offset shadow is a decision: box-shadow: 4px 4px 0 v"
     },
@@ -32,7 +32,7 @@
       "area": "visual",
       "severity": "info",
       "path": "assets/notebook.css",
-      "line": 445,
+      "line": 446,
       "value": "box-shadow: 4px 4px 0 v",
       "message": "A hard offset shadow is a decision: box-shadow: 4px 4px 0 v"
     }

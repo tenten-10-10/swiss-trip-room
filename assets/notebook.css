@@ -102,10 +102,10 @@ main { min-height: 60vh; }
 .date-meta { font: 11px/1.6 ui-monospace, monospace; color: var(--muted); }
 .date-meta b { display: block; color: var(--ink); font: 600 13px/1.7 var(--font); }
 .day-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
-.tiny { font-size: 11px; color: var(--muted); }
-.draft-label { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.tiny { font-size: 12px; color: var(--muted); }
+.draft-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
 .draft-label .icon { width: 13px; height: 13px; }
-.day-alert { margin: 18px 24px 0; padding: 10px 12px; background: var(--warn-bg); display: flex; align-items: center; gap: 8px; text-align: left; border: 0; width: calc(100% - 48px); font-size: 12px; }
+.day-alert { min-height: 44px; margin: 18px 24px 0; padding: 10px 12px; background: var(--warn-bg); display: flex; align-items: center; gap: 8px; text-align: left; border: 0; width: calc(100% - 48px); font-size: 12px; }
 .day-alert .icon { width: 16px; height: 16px; color: var(--warn); }
 .day-alert .last { margin-left: auto; }
 .schedule-list { list-style: none; padding: 8px 24px; margin: 0; }
@@ -116,13 +116,13 @@ main { min-height: 60vh; }
 .schedule-icon { width: 42px; height: 42px; background: var(--surface2); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
 .schedule-copy { min-width: 0; flex: 1; }
 .schedule-copy h3 { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.schedule-copy p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.schedule-copy p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .schedule-copy p .icon { width: 12px; height: 12px; vertical-align: -2px; }
 .schedule-time { font: 12px/1.4 ui-monospace, monospace; color: var(--forest); white-space: nowrap; }
 .schedule-warning { color: var(--warn); display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; }
 .schedule-warning .icon { width: 13px; height: 13px; }
 .schedule-tools { display: flex; gap: 0; flex: none; }
-.schedule-tools .icon-button { min-width: 36px; width: 36px; padding: 8px; }
+.schedule-tools .icon-button { min-width: 44px; width: 44px; padding: 8px; }
 .grip { cursor: grab; color: var(--muted); }
 .grip .icon { width: 16px; }
 .add-plan { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 52px; margin: 12px 24px 24px; width: calc(100% - 48px); background: transparent; border: 1.5px dashed var(--forest); color: var(--forest); font-size: 13px; font-weight: 600; }
@@ -131,6 +131,7 @@ main { min-height: 60vh; }
 .empty-day h3 { font-size: 15px; margin-bottom: 5px; }
 .empty-day p { font-size: 12px; color: var(--muted); }
 .planner-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.planner-footer > div { margin-left: auto; }
 .planner-footer .tiny { display: flex; align-items: center; gap: 5px; }
 .planner-footer .tiny .icon { width: 14px; height: 14px; }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 46px; padding: 10px 18px; border: 1.5px solid var(--rule); background: var(--forest); color: white; text-decoration: none; font-size: 13px; font-weight: 600; border-radius: 0; transition: background-color 150ms, transform 150ms; }
@@ -141,7 +142,7 @@ main { min-height: 60vh; }
 .aside-note { background: var(--lemon); border: 1.5px solid var(--rule); padding: 20px; box-shadow: 3px 3px 0 var(--rule); }
 .aside-note h3 { font-size: 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
 .aside-note h3 .icon { width: 18px; height: 18px; }
-.decision-link { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; border: 0; border-top: 1px solid #c5b77b; background: transparent; padding: 12px 0; text-align: left; font-size: 12px; }
+.decision-link { min-height: 44px; display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; border: 0; border-top: 1px solid #c5b77b; background: transparent; padding: 12px 0; text-align: left; font-size: 12px; }
 .decision-link .icon { width: 16px; height: 16px; }
 .decision-link:first-of-type { border-top: 0; padding-top: 0; }
 .home-mini { margin-top: 24px; padding: 18px 0; border-top: 1.5px solid var(--rule); }
@@ -187,7 +188,7 @@ main { min-height: 60vh; }
 .activity-card h3 { font-size: 13px; font-weight: 600; }
 .activity-card p { font-size: 11px; color: var(--muted); margin-top: 3px; }
 .activity-name { display: block; font-size: 13px; font-weight: 600; }
-.activity-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+.activity-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
 .activity-card > .icon-button { border: 1px solid var(--line); color: var(--forest); }
 .activity-info-button { background: transparent; padding: 0; border: 0; text-align: left; width: 100%; min-height: 44px; }
 .list-empty { color: var(--muted); text-align: center; padding: 40px 16px; font-size: 13px; grid-column: 1/-1; }
@@ -205,7 +206,7 @@ main { min-height: 60vh; }
 .map-heading h2 { font-size: 18px; }
 .map-frame { border: 2px solid var(--rule); background: var(--surface2); position: relative; min-height: 380px; }
 #map { height: 380px; z-index: 1; }
-.map-fallback { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; gap: 12px; font-size: 13px; }
+.map-fallback { z-index: 2; background: var(--surface2); position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; gap: 12px; font-size: 13px; }
 .map-note { margin-top: 8px; font-size: 11px; color: var(--muted); }
 .quick-links { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
 .quick-links .button { background: white; color: var(--ink); }
@@ -238,7 +239,7 @@ main { min-height: 60vh; }
 .dialog-head h2 { font-size: 17px; font-weight: 600; }
 .dialog-content { padding: 24px; }
 .dialog-content > p { font-size: 13px; }
-.dialog-sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+.dialog-sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
 .dialog-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 24px; flex-wrap: wrap; }
 .dialog-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .dialog-field > span, .dialog-field > label { font-size: 12px; font-weight: 600; }
@@ -355,7 +356,7 @@ main { min-height: 60vh; }
   .header-tools { gap: 0; }
   .avatar { width: 28px; height: 28px; font-size: 10px; }
   .trip-nav { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 40; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom,0px); background: var(--paper); }
-  .trip-nav button { flex: 1; border-right: 0; padding: 8px 0 6px; gap: 3px; flex-direction: column; min-height: 62px; font-size: 10px; }
+  .trip-nav button { flex: 1; border-right: 0; padding: 8px 0 6px; gap: 3px; flex-direction: column; min-height: 62px; font-size: 11px; }
   .trip-nav button .icon { width: 21px; height: 21px; }
   .trip-nav button[aria-current="page"] { color: var(--forest); background: var(--mint); }
   .trip-panel { padding-top: 8px; }
@@ -363,10 +364,10 @@ main { min-height: 60vh; }
   .cover-copy { padding: 24px 18px; }
   .cover-copy h1 { font-size: clamp(28px,6.2vw,42px); line-height: 1.4; margin: 16px 0; }
   .eyebrow { font-size: 8px; letter-spacing: .08em; }
-  .cover-dates { gap: 5px; flex-wrap: wrap; font-size: 10px; }
+  .cover-dates { gap: 5px; flex-wrap: wrap; font-size: 12px; }
   .cover-dates > .icon { display: none; }
   .cover-dates span { padding-left: 0; margin-left: 0; border-left: 0; flex-basis: 100%; }
-  .cover-caption { font-size: 9px; margin-top: 6px; }
+  .cover-caption { font-size: 11px; margin-top: 6px; }
   .cover-photo > img { object-position: 64% center; }
   .photo-label { bottom: 12px; left: 10px; right: 10px; padding: 4px 6px; font-size: 8px; gap: 4px; }
   .photo-label .icon { width: 12px; height: 12px; }
@@ -378,7 +379,7 @@ main { min-height: 60vh; }
   .ticket-via { font-size: 9px; }
   .ticket-ready { padding-left: 10px; font-size: 10px; gap: 3px; }
   .ticket-ready > .icon { width: 12px; height: 12px; }
-  .ticket-link { font-size: 10px; gap: 4px; min-height: 34px; padding: 4px 0; }
+  .ticket-link { font-size: 12px; gap: 4px; min-height: 44px; padding: 4px 0; }
   .ticket-link .icon { width: 14px; height: 14px; }
   .section-top { margin-bottom: 16px; }
   .section-heading h2, .page-heading h1 { font-size: 21px; }
@@ -386,10 +387,10 @@ main { min-height: 60vh; }
   .section-heading > span { font-size: 9px; }
   .section-top .text-button { font-size: 11px; padding-right: 0; }
   .day-tabs { gap: 5px; }
-  .day-tab { min-height: 85px; padding: 8px 2px; }
-  .day-tab .day-dow { font-size: 10px; }
+  .day-tab { min-height: 88px; padding: 8px 0; }
+  .day-tab .day-dow { font-size: 11px; }
   .day-tab .day-number { font-size: 22px; line-height: 1.5; }
-  .day-tab .day-caption { font-size: 8px; }
+  .day-tab .day-caption { font-size: 10px; }
   .planner-layout { grid-template-columns: minmax(0,1fr); gap: 24px; margin-top: 20px; }
   .day-ticket-head { padding: 18px; }
   .day-ticket-date { gap: 12px; }
@@ -399,11 +400,11 @@ main { min-height: 60vh; }
   .schedule-item { gap: 10px; padding: 14px 0; flex-wrap: wrap; }
   .schedule-icon { width: 38px; height: 38px; }
   .schedule-copy h3 { font-size: 13px; }
-  .schedule-copy p { font-size: 10px; }
-  .schedule-time { font-size: 11px; }
+  .schedule-copy p { font-size: 12px; }
+  .schedule-time { font-size: 12px; }
   .grip { display: none; }
   .schedule-tools .icon-button { min-width: 44px; width: 44px; }
-  .day-alert { margin: 16px 16px 0; width: calc(100% - 32px); font-size: 11px; }
+  .day-alert { margin: 16px 16px 0; width: calc(100% - 32px); font-size: 12px; }
   .add-plan { margin: 8px 16px 20px; width: calc(100% - 32px); }
   .planner-footer { align-items: flex-end; }
   .planner-footer .button { font-size: 12px; padding: 10px 12px; }
@@ -411,13 +412,13 @@ main { min-height: 60vh; }
   .aside-note { padding: 16px; box-shadow: 2px 2px 0 var(--rule); }
   .aside-note h3 { font-size: 12px; margin-bottom: 12px; }
   .aside-note h3 .icon { width: 15px; height: 15px; }
-  .decision-link { font-size: 10px; gap: 4px; padding: 10px 0; }
+  .decision-link { font-size: 12px; gap: 4px; padding: 10px 0; }
   .decision-link .icon { width: 13px; height: 13px; }
   .home-mini { margin-top: 0; padding: 14px 0; }
-  .home-mini h3 { font-size: 10px; }
+  .home-mini h3 { font-size: 12px; }
   .home-mini b { font-size: 14px; }
-  .home-mini p { font-size: 10px; }
-  .home-mini .text-button { font-size: 10px; }
+  .home-mini p { font-size: 12px; }
+  .home-mini .text-button { font-size: 12px; }
   .page-heading { margin-top: 12px; }
   .page-heading .button { font-size: 11px; padding: 8px 12px; }
   .featured-grid { display: flex; overflow-x: auto; gap: 12px; padding: 0 3px 6px 0; scroll-snap-type: x proximity; }
@@ -464,7 +465,7 @@ main { min-height: 60vh; }
   .cover-dates { gap: 2px; }
   .ticket-ready { display: none; }
   .day-tab .day-number { font-size: 20px; }
-  .day-tab .day-caption { font-size: 7px; }
+  .day-tab .day-caption { font-size: 10px; }
   .planner-aside { gap: 12px; }
   .aside-note { padding: 12px; }
   .schedule-item { gap: 8px; }
