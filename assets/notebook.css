@@ -67,6 +67,7 @@ main { min-height: 60vh; }
 .photo-label { position: absolute; bottom: 16px; left: 16px; padding: 5px 10px; background: white; border: 1px solid var(--rule); font: 11px/1.4 ui-monospace, monospace; letter-spacing: .08em; display: flex; align-items: center; gap: 6px; }
 .photo-label .icon { width: 14px; height: 14px; }
 .trip-stamp { position: absolute; right: 20px; top: 20px; width: 90px; height: 90px; background: var(--lemon); border: 2px solid var(--rule); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; transform: rotate(12deg); font: 10px/1.3 ui-monospace, monospace; letter-spacing: .05em; }
+.trip-stamp-label { display: block; text-align: center; font-size: 9px; line-height: 1.05; letter-spacing: .02em; }
 .trip-stamp strong { font: 700 30px/1.15 system-ui, sans-serif; }
 .ticket-strip { display: flex; align-items: center; gap: 16px; margin: 24px 0 36px; padding: 16px 22px; border: 2px solid var(--rule); position: relative; background: white; }
 .ticket-strip::before, .ticket-strip::after { content: ""; position: absolute; width: 12px; height: 22px; border: 2px solid var(--rule); background: var(--paper); top: calc(50% - 11px); }
@@ -372,6 +373,7 @@ main { min-height: 60vh; }
   .photo-label { bottom: 12px; left: 10px; right: 10px; padding: 4px 6px; font-size: 8px; gap: 4px; }
   .photo-label .icon { width: 12px; height: 12px; }
   .trip-stamp { width: 62px; height: 62px; right: 10px; top: 12px; font-size: 8px; border-width: 1.5px; }
+  .trip-stamp-label { font-size: 7px; }
   .trip-stamp strong { font-size: 22px; }
   .ticket-strip { margin: 20px 0 28px; padding: 12px 18px; gap: 10px; flex-wrap: wrap; }
   .ticket-route { font-size: 17px; gap: 9px; }
