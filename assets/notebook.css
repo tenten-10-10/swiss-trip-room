@@ -69,9 +69,9 @@ main { min-height: 60vh; }
 .trip-stamp { position: absolute; right: 20px; top: 20px; width: 90px; height: 90px; background: var(--lemon); border: 2px solid var(--rule); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; transform: rotate(12deg); font: 10px/1.3 ui-monospace, monospace; letter-spacing: .05em; }
 .trip-stamp strong { font: 700 30px/1.15 system-ui, sans-serif; }
 .ticket-strip { display: flex; align-items: center; gap: 16px; margin: 24px 0 36px; padding: 16px 22px; border: 2px solid var(--rule); position: relative; background: white; }
-.ticket-strip::before, .ticket-strip::after { content: ""; position: absolute; width: 17px; height: 30px; border: 2px solid var(--rule); background: var(--paper); top: calc(50% - 15px); }
-.ticket-strip::before { left: -2px; border-left: 0; border-radius: 0 20px 20px 0; }
-.ticket-strip::after { right: -2px; border-right: 0; border-radius: 20px 0 0 20px; }
+.ticket-strip::before, .ticket-strip::after { content: ""; position: absolute; width: 12px; height: 22px; border: 2px solid var(--rule); background: var(--paper); top: calc(50% - 11px); }
+.ticket-strip::before { left: -2px; border-left: 0; border-radius: 0 16px 16px 0; }
+.ticket-strip::after { right: -2px; border-right: 0; border-radius: 16px 0 0 16px; }
 .ticket-route { display: flex; align-items: center; gap: 16px; font: 600 20px/1 ui-monospace, monospace; letter-spacing: .04em; }
 .ticket-route .icon { width: 17px; height: 17px; color: var(--muted); }
 .ticket-via { font: 11px/1.4 var(--font); color: var(--muted); letter-spacing: 0; }
