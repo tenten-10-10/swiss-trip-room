@@ -107,7 +107,7 @@
     renderPlanner();
   }
   function showView(next, changeHash = true) {
-    if (!['itinerary','ideas','notes','prep','board'].includes(next)) next = 'itinerary';
+    if (!['itinerary','ideas','notes','prep','expenses','board'].includes(next)) next = 'itinerary';
     const changed = view !== next;
     view = next;
     $$('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== view; });
