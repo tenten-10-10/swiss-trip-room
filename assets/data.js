@@ -210,6 +210,14 @@ window.TRIP_DATA = {
       "note": "⚠ クリスマスマーケットは12/6で終了 — この旅行では行けません"
     },
     {
+      "id": "echo-xmas",
+      "group": "食べる・夜",
+      "name": "eCHoのクリスマスディナー",
+      "meta": "18時から · 中央駅近く · CHF 89／人",
+      "note": "12/24・25のクリスマス限定。チューリッヒ・マリオットの4皿コース（飲み物別、ベジタリアン CHF 79）。通常メニューやフォンデュの提供はなし。予約推奨・空席未確認。",
+      "url": "https://www.coolinary.ch/festive-season/?lang=en"
+    },
+    {
       "id": "fondue",
       "group": "食べる・夜",
       "name": "チーズフォンデュの夕食",
@@ -263,7 +271,7 @@ window.TRIP_DATA = {
     "1224": [
       "museum",
       "xmas",
-      "fondue"
+      "echo-xmas"
     ],
     "1225": [
       "museum",
