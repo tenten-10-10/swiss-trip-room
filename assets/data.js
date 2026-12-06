@@ -155,16 +155,18 @@ window.TRIP_DATA = {
     {
       "id": "rigi",
       "group": "日帰り・山",
-      "name": "リギ山",
-      "meta": "Arth-Goldau／Vitznauから登山鉄道",
-      "note": "祝日は週末ダイヤで運行"
+      "name": "リギ山・山の温泉・湖の船",
+      "meta": "ゴルダウ → 山頂 → カルトバートのスパ → フィッツナウ → 船でルツェルン",
+      "note": "山の第一候補。スパは水着で入浴。天気と定期船の時刻を見て調整。早割1日券は対象の鉄道・定期船込み、スパは別料金。早割は前日まで・数量限定。",
+      "url": "https://www.rigi.ch/en/inform/timetables"
     },
     {
       "id": "rigi-walk",
       "group": "日帰り・山",
       "name": "リギ山 途中下車さんぽ",
-      "meta": "Staffel→Kaltbadを歩く／Kaltbadの温泉街で休憩",
-      "note": "雪道 — 防水の靴と防寒必須。当日の歩道状況はrigi.chで確認"
+      "meta": "歩道が開いていればスタッフェルからカルトバートへ約35分",
+      "note": "散歩は天気・雪・船の時刻に余裕があれば。歩かない場合は同じ区間を登山鉄道で。防水の靴と防寒を。",
+      "url": "https://www.rigi.ch/en/current-situation"
     },
     {
       "id": "titlis",
