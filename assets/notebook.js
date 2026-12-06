@@ -428,7 +428,9 @@
   }
   function showDayInfo() {
     const day = D.days.find(day => day.id === state.day);
-    openDialog(label(day) + 'のメモ', `<p>${escapeHTML(day.note.replace(/🎄\s*/g,''))}</p><p class="dialog-sub" style="margin-top:16px">既存の営業メモは11/22時点。出発前に公式情報を確認。</p><div class="dialog-actions"><button class="button secondary" data-reference="holidays">クリスマスの詳細</button></div>`);
+    const dinner = day.id === '1224' ? getActivity('echo-xmas') : null;
+    const dinnerDetails = dinner ? `<p><strong>${escapeHTML(dinner.name)}</strong><br>${escapeHTML(dinner.meta)}</p><p>${escapeHTML(dinner.note)}</p><p><a class="text-button" href="${escapeHTML(dinner.url)}" target="_blank" rel="noopener noreferrer">公式メニュー・予約</a></p>` : '';
+    openDialog(label(day) + 'のメモ', `<p>${escapeHTML(day.note.replace(/🎄\s*/g,''))}</p>${dinnerDetails}<p class="dialog-sub" style="margin-top:16px">既存の営業メモは11/22時点。出発前に公式情報を確認。</p><div class="dialog-actions"><button class="button secondary" data-reference="holidays">クリスマスの詳細</button></div>`);
   }
   function renderPrint() {
     $('#print-itinerary').innerHTML = `<h1>スイスへ、ふたりで。</h1><p>2026/12/21〜27 · Vineyard 71 · ${state.dirtyPlan ? 'この端末の下書き' : state.planSource === 'shared' ? '掲示板の共有版' : '旅程作成中'}<br>羽田：12/21 00:25発 ／ チューリッヒ：12/21 13:50着<br>チューリッヒ：12/27 15:15発 ／ 羽田：12/28 22:55着<br>宿：Weinbergstrasse 68, 8006 Zürich · 入室15:00〜／退室11:00まで</p>${D.days.map(day => `<article class="print-day"><h2>${label(day)}${day.holiday ? '・祝日' : ''}</h2>${state.plan[day.id].length ? `<ol>${state.plan[day.id].map(entry => `<li>${escapeHTML(entry.time)} ${escapeHTML(getActivity(entry.id).name)}${entry.note ? '<br>' + escapeHTML(entry.note) : ''}${conflict(getActivity(entry.id),day.id) ? '<br>※ ' + escapeHTML(conflict(getActivity(entry.id),day.id)) : ''}</li>`).join('')}</ol>` : '<p>未定</p>'}</article>`).join('')}`;
