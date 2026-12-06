@@ -157,12 +157,13 @@
     const source = state.dirtyPlan ? '自分の下書き' : state.planSource === 'shared' ? (receivedSharedPlan ? 'ふたりの共有版' : '保存した共有版') : 'これからつくる旅程';
     $('#day-version').innerHTML = icon(state.dirtyPlan ? 'pencil' : 'bookmark') + escapeHTML(source);
     $('#save-status').innerHTML = icon(storageOK ? 'save' : 'circle-alert') + (storageOK ? (state.dirtyPlan ? 'この端末に下書き保存済み' : state.planSource === 'shared' ? (receivedSharedPlan ? '掲示板から共有版を読み込み' : '保存した共有版を表示') : '編集はこの端末に保存') : '保存できません。コピーを残してください');
-    $('#empty-day').hidden = state.plan[state.day].length > 0;
+    const dinnerSuggestion = day.id === '1224' && !state.plan[day.id].some(entry => entry.id === 'echo-xmas') ? getActivity('echo-xmas') : null;
+    $('#empty-day').hidden = state.plan[state.day].length > 0 || !!dinnerSuggestion;
     $('#schedule-list').innerHTML = state.plan[state.day].map((entry,index) => {
       const activity = getActivity(entry.id);
       const warning = conflict(activity,state.day);
       return `<li class="schedule-item" data-entry="${index}"><span class="schedule-icon">${icon(activityIcon(activity))}</span><div class="schedule-copy"><h3>${escapeHTML(title(activity))}</h3><p>${escapeHTML(shortMetas[entry.id] || activity.meta || '自分たちの予定')}</p>${warning ? `<span class="schedule-warning">${icon('circle-alert')}${escapeHTML(warning)}</span>` : ''}${entry.note ? `<p>${icon('pencil')} ${escapeHTML(entry.note)}</p>` : ''}</div>${entry.time ? `<span class="schedule-time">${escapeHTML(entry.time)}</span>` : ''}<div class="schedule-tools"><span class="icon-button grip" draggable="true" data-drag="${index}" aria-hidden="true" title="ドラッグで並べ替え">${icon('grip-vertical')}</span><button class="icon-button" data-entry-id="${escapeHTML(entry.id)}" data-edit="${index}" aria-label="${escapeHTML(title(activity))}の詳細・編集">${icon('more-horizontal')}</button></div></li>`;
-    }).join('');
+    }).join('') + (dinnerSuggestion ? `<li class="schedule-item"><span class="schedule-icon">${icon('utensils')}</span><div class="schedule-copy"><h3>${escapeHTML(title(dinnerSuggestion))}</h3><p>夕食候補・未予約</p><p>${escapeHTML(dinnerSuggestion.meta)}</p></div><div class="schedule-tools"><button class="icon-button" data-activity="${dinnerSuggestion.id}" aria-label="eCHoの夕食候補の詳細">${icon('more-horizontal')}</button></div></li>` : '');
     renderDecisions();
     renderPrint();
     restoreFocus(focused);
